@@ -8,16 +8,15 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 
 excel_path = os.path.join(
         script_dir,
-        "upload_data_test.xlsx"
+        "upload_data_template.xlsx"
     )
 
-# Read single sheet (first/default sheet)
 df = pd.read_excel(excel_path)
-print(df)
+print(df.head())
 
 pg_conn = f"host={HOST} user={USER} password={PASSWORD} dbname={DBNAME} port={PORT}"
 
-schema = "ror3"
+schema = "schema-name"
 
 t_start = time.time()
 for index, row in df.iterrows():
@@ -25,25 +24,15 @@ for index, row in df.iterrows():
 
     file_path = os.path.join(
         script_dir,
-        "files",
-        row['Kaart'],
-        row['Naam (bestand)'] + ".gpkg"
+        "files_to_import",
+        row['Folder'],
+        row['Bestand'] + ".gpkg"
     )
-    table_name = row["Naam (geoserver)"]
-    layer_name = row["Naam (bestand)"]
+    table_name = row["Tabel"]
+    layer_name = row["Bestand"]
 
     upload_gpkg_to_postgis_ogr2ogr(file_path, pg_conn, schema, layer_name=layer_name, table_name=table_name)
     
     t_row_end = time.time()
 
     print(f"total time: {t_row_end - t_start:.2f} seconds \tuploading {layer_name} to {schema} took \t{(t_row_end - t_row_start):.2f} seconds")
-
-
-
-
-
-# data_path = r"C:\Users\sven.vanos\Documents\1. Temp\LDO\vg1.gpkg"
-# upload_gpkg_to_postgis_ogr2ogr(data_path, pg_conn, "public") #, layer_name="mylayer", table_name="mypostgrestable")
-# upload_gpkg_to_postgis_ogr2ogr(data_path, pg_conn, "public", layer_name="mylayer", table_name="mypostgrestable")
-
-
